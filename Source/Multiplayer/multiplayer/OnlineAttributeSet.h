@@ -31,6 +31,10 @@ public:
 	FGameplayAttributeData Stamina;
 	ATTRIBUTE_ACCESSORS(UOnlineAttributeSet, Stamina)
 
+		UPROPERTY(BlueprintReadOnly, Category = "Attributes", ReplicatedUsing = OnRep_Armor)
+	FGameplayAttributeData Armor;
+	ATTRIBUTE_ACCESSORS(UOnlineAttributeSet, Armor)
+
 		UFUNCTION()
 	void OnRep_Health(const FGameplayAttributeData& OldValue);
 
@@ -40,5 +44,15 @@ public:
 	UFUNCTION()
 	void OnRep_Stamina(const FGameplayAttributeData& OldValue);
 
+	UFUNCTION()
+	void OnRep_Armor(const FGameplayAttributeData& OldValue);
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	// [S12] Clamp de Health antes del cambio
+	virtual void PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue) override;
+
+	// [S11/S12] Clamp + detección de muerte (servidor)
+	// [S11] Mantiene la vida entre 0 y MaxHealth (la barra del HUD no se pasa de 0%-100%)
+	virtual void PostGameplayEffectExecute(const struct FGameplayEffectModCallbackData& Data) override;
 };

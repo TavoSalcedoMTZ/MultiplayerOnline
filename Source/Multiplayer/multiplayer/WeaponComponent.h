@@ -5,6 +5,7 @@
 #include "WeaponComponent.generated.h"
 
 class UWeaponData;
+class UGameplayEffect;
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class MULTIPLAYER_API UWeaponComponent : public UActorComponent
@@ -20,4 +21,8 @@ public:
 	// Solo hace algo en el servidor (HasAuthority)
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	void TryStartFire();
+
+	// [S12] Usados por GA_Shoot
+	UWeaponData* GetWeaponData() const { return WeaponDefinition; }
+	TSubclassOf<UGameplayEffect> GetDamageEffectClass() const;
 };

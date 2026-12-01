@@ -15,14 +15,12 @@ UWeaponComponent::UWeaponComponent()
 
 void UWeaponComponent::TryStartFire()
 {
-	// ---------- PUNTO 1: Validaciones y autoridad ----------
 	AActor* OwnerActor = GetOwner();
 	if (!OwnerActor || !OwnerActor->HasAuthority() || !WeaponDefinition)
 	{
 		return;
 	}
 
-	// ---------- PUNTO 2: Origen, dirección y Line Trace ----------
 	FVector Origin;
 	FRotator ViewRotation;
 	OwnerActor->GetActorEyesViewPoint(Origin, ViewRotation);
@@ -49,7 +47,6 @@ void UWeaponComponent::TryStartFire()
 		DrawDebugBox(GetWorld(), HitResult.ImpactPoint, FVector(5.f), FColor::Yellow, false, 2.0f);
 	}
 
-	// ---------- PUNTO 3: Aplicar el Gameplay Effect ----------
 	AActor* TargetActor = bHit ? HitResult.GetActor() : nullptr;
 	if (!TargetActor)
 	{
@@ -78,12 +75,16 @@ void UWeaponComponent::TryStartFire()
 
 	if (SpecHandle.IsValid())
 	{
-		// Con Scalable Float en el GE (-50) NO hace falta nada más.
-		// Si usas Set By Caller, descomenta:
-		// SpecHandle.Data->SetSetByCallerMagnitude(
-		//     FGameplayTag::RequestGameplayTag(FName("Data.Damage")),
-		//     -WeaponDefinition->BaseDamage);
+		// POSITIVO: ExecCalc_Damage ya lo resta de la salud
+		SpecHandle.Data->SetSetByCallerMagnitude(
+			FGameplayTag::RequestGameplayTag(FName("Data.Damage")),
+			WeaponDefinition->BaseDamage);
 
 		SourceASC->ApplyGameplayEffectSpecToTarget(*SpecHandle.Data.Get(), TargetASC);
 	}
+}
+
+TSubclassOf<UGameplayEffect> UWeaponComponent::GetDamageEffectClass() const
+{
+	return WeaponDefinition ? WeaponDefinition->DamageEffectClass : nullptr;
 }
